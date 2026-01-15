@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบ Clean Data - รองรับไฟล์ CSV 100MB</title>
+    <title>ระบบ Clean Data - แสดงข้อมูลทั้งหมดและแก้ไขในเว็บได้</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
@@ -36,7 +36,7 @@
         }
         
         .container {
-            max-width: 1400px;
+            max-width: 1800px;
             margin: 0 auto;
         }
         
@@ -185,31 +185,18 @@
             background-color: #e68900;
         }
         
-        .sample-section {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid #eee;
-        }
-        
-        .sample-files {
-            display: flex;
-            gap: 15px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-        
-        .sample-file {
-            padding: 10px 20px;
-            background-color: #f8f9fa;
-            border-radius: 30px;
-            border: 2px solid var(--accent-color);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .sample-file:hover {
-            background-color: var(--accent-color);
+        .btn-danger {
+            background-color: var(--danger-color);
             color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d1144a;
+        }
+        
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.9rem;
         }
         
         .steps-container {
@@ -366,6 +353,7 @@
             border-radius: var(--border-radius);
             box-shadow: var(--box-shadow);
             padding: 30px;
+            display: none;
         }
         
         .preview-title {
@@ -380,14 +368,15 @@
             margin-top: 20px;
             border-radius: 8px;
             border: 1px solid #ddd;
-            max-height: 400px;
+            max-height: 600px;
             overflow-y: auto;
+            position: relative;
         }
         
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 1200px;
+            min-width: 2000px;
         }
         
         .data-table th {
@@ -398,12 +387,16 @@
             font-weight: 500;
             position: sticky;
             top: 0;
+            z-index: 10;
+            min-width: 120px;
         }
         
         .data-table td {
-            padding: 8px 10px;
+            padding: 10px;
             border-bottom: 1px solid #eee;
             font-size: 0.85rem;
+            vertical-align: top;
+            min-width: 120px;
         }
         
         .data-table tr:hover {
@@ -420,6 +413,30 @@
         
         .data-table tr.empty-row {
             background-color: #f0f8ff;
+        }
+        
+        .editable-cell {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .editable-cell:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .editable-cell.editing {
+            background-color: #fffde7;
+            padding: 0;
+        }
+        
+        .cell-input {
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--accent-color);
+            padding: 8px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            box-sizing: border-box;
         }
         
         .empty-cell {
@@ -538,18 +555,6 @@
             border-top: 1px solid #ddd;
         }
         
-        .github-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--primary-color);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .github-link:hover {
-            text-decoration: underline;
-        }
-        
         /* Loading spinner */
         .spinner {
             display: none;
@@ -602,8 +607,86 @@
             }
             
             .data-table {
-                min-width: 1500px;
+                min-width: 3000px;
             }
+        }
+        
+        /* Column selector */
+        .column-selector {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .column-selector.show {
+            display: block;
+        }
+        
+        .column-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        
+        .column-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .column-checkbox {
+            margin-right: 5px;
+        }
+        
+        .edit-controls {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .edit-controls.show {
+            display: block;
+        }
+        
+        .edit-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .edit-message.show {
+            display: block;
+        }
+        
+        .edit-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .scroll-info {
+            background-color: #e3f2fd;
+            padding: 8px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .scroll-info.show {
+            display: block;
         }
     </style>
 </head>
@@ -611,7 +694,7 @@
     <div class="container">
         <header>
             <h1><i class="fas fa-database"></i> ระบบ Clean Data</h1>
-            <p class="subtitle">ระบบสำหรับทำความสะอาดข้อมูลจากไฟล์ CSV อัตโนมัติด้วย AI - รองรับไฟล์ขนาดใหญ่ถึง 100MB</p>
+            <p class="subtitle">ระบบสำหรับทำความสะอาดข้อมูลจากไฟล์ CSV อัตโนมัติด้วย AI - แสดงข้อมูลทั้งหมดและแก้ไขในเว็บได้</p>
         </header>
         
         <div class="main-content">
@@ -638,16 +721,6 @@
                 
                 <div id="loadingSpinner" class="spinner" style="display: none;"></div>
                 
-                <div class="sample-section">
-                    <h3><i class="fas fa-vial"></i> ทดลองใช้ไฟล์ตัวอย่าง</h3>
-                    <p>คุณสามารถทดลองใช้ไฟล์ CSV ตัวอย่างด้านล่าง:</p>
-                    <div class="sample-files">
-                        <div class="sample-file" id="sampleFile1">ข้อมูลลูกค้า (customers.csv)</div>
-                        <div class="sample-file" id="sampleFile2">ข้อมูลเกษตรกรปลูกอ้อย (sugarcane.csv)</div>
-                        <div class="sample-file" id="sampleFile3">ข้อมูลสินค้า (products.csv)</div>
-                    </div>
-                </div>
-                
                 <div class="actions-section">
                     <button class="btn btn-success" id="processBtn" disabled>
                         <i class="fas fa-cogs"></i> เริ่มประมวลผลด้วย AI
@@ -667,13 +740,52 @@
             </div>
         </div>
         
-        <div class="data-preview" id="dataPreview" style="display: none;">
+        <div class="data-preview" id="dataPreview">
             <div class="preview-title">
-                <h2 class="section-title"><i class="fas fa-table"></i> ตัวอย่างข้อมูลจากไฟล์ CSV</h2>
+                <h2 class="section-title"><i class="fas fa-table"></i> ข้อมูลจากไฟล์ CSV</h2>
                 <div>
                     <span id="rowCount">0 แถว</span> | 
                     <span id="colCount">0 คอลัมน์</span>
                 </div>
+            </div>
+            
+            <div class="scroll-info" id="scrollInfo">
+                <i class="fas fa-info-circle"></i> ตารางนี้มีคอลัมน์จำนวนมาก กรุณาเลื่อนหน้าจอไปทางขวาเพื่อดูคอลัมน์ทั้งหมด
+            </div>
+            
+            <div class="column-selector" id="columnSelector">
+                <h4><i class="fas fa-columns"></i> เลือกคอลัมน์ที่ต้องการแสดง</h4>
+                <div class="column-list" id="columnList">
+                    <!-- คอลัมน์จะถูกสร้างด้วย JavaScript -->
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-sm btn-primary" id="selectAllColumns">
+                        <i class="fas fa-check-square"></i> เลือกทั้งหมด
+                    </button>
+                    <button class="btn btn-sm btn-warning" id="deselectAllColumns">
+                        <i class="fas fa-times-circle"></i> ยกเลิกทั้งหมด
+                    </button>
+                    <button class="btn btn-sm btn-success" id="applyColumnSelection">
+                        <i class="fas fa-check"></i> นำไปใช้
+                    </button>
+                </div>
+            </div>
+            
+            <div class="edit-controls" id="editControls">
+                <h4><i class="fas fa-edit"></i> โหมดแก้ไขข้อมูล</h4>
+                <p>ดับเบิลคลิกที่เซลล์ใดๆ เพื่อแก้ไขข้อมูล แล้วกด Enter เพื่อบันทึก หรือ Esc เพื่อยกเลิก</p>
+                <div>
+                    <button class="btn btn-sm btn-success" id="saveAllBtn">
+                        <i class="fas fa-save"></i> บันทึกการเปลี่ยนแปลงทั้งหมด
+                    </button>
+                    <button class="btn btn-sm btn-danger" id="cancelEditBtn">
+                        <i class="fas fa-times"></i> ยกเลิกการแก้ไขทั้งหมด
+                    </button>
+                    <button class="btn btn-sm btn-primary" id="toggleEditMode">
+                        <i class="fas fa-edit"></i> เปิด/ปิดโหมดแก้ไข
+                    </button>
+                </div>
+                <div class="edit-message" id="editMessage"></div>
             </div>
             
             <div class="data-table-container">
@@ -686,8 +798,8 @@
                 <button class="btn btn-success" id="downloadBtn" disabled>
                     <i class="fas fa-download"></i> ดาวน์โหลดไฟล์ที่ Clean แล้ว
                 </button>
-                <button class="btn btn-warning" id="editBtn" disabled>
-                    <i class="fas fa-edit"></i> แก้ไขข้อมูลด้วยตนเอง
+                <button class="btn btn-warning" id="toggleColumnSelector">
+                    <i class="fas fa-columns"></i> เลือกคอลัมน์ที่แสดง
                 </button>
             </div>
         </div>
@@ -755,10 +867,7 @@
         </div>
         
         <footer>
-            <p>© 2023 ระบบ Clean Data - รองรับไฟล์ CSV ขนาดใหญ่ 100MB</p>
-            <a href="https://github.com" class="github-link" target="_blank">
-                <i class="fab fa-github"></i> ดูโค้ดบน GitHub
-            </a>
+            <p>© 2023 ระบบ Clean Data - แสดงข้อมูลทั้งหมดและแก้ไขในเว็บได้</p>
         </footer>
     </div>
 
@@ -814,33 +923,6 @@
             }
         ];
 
-        // ตัวอย่างข้อมูลเกษตรกรปลูกอ้อย (จากไฟล์ที่ให้มา - แสดงบางส่วน)
-        const sugarcaneCSV = `วันที่วัดแปลง,รหัสนักเกษตร,ชื่อนักเกษตร,โซน,จังหวัด,อำเภอ,ตำบล,หมู่บ้าน,ประเภทแปลง,สถานะแปลงปลูก,พื้นที่เสียหาย
-2025-11-24,C14,นายจักรพงษ์ พาลาศรี,C1,นครราชสีมา,สีคิ้ว,หนองหญ้าขาว,บ้านซับกระบุด (ซับชุมพล),แปลงปลูก,แปลงปลูก,8.06
-2025-11-26,207,นายวงศ์สถิต อ่อนสระน้อย,2,นครราชสีมา,เสิงสาง,สุขไพบูลย์,บ้านโคกหน้ากลอง,แปลงปลูก,แปลงปลูก,5.41
-2025-11-20,103,นายอนรรฆวัฒน์ สายสมบัติ,10,นครราชสีมา,หนองบุนนาก,หนองตะไก้,บ้านยอกขาม,แปลงปลูก,แปลงปลูก,14.19
-2025-11-17,C14,นายจักรพงษ์ พาลาศรี,C1,นครราชสีมา,สีคิ้ว,หนองหญ้าขาว,บ้านหนองไผ่,แปลงปลูก,แปลงปลูก,1.64
-2025-11-20,603,นายชนสรณ์ กงประโคน,6,นครราชสีมา,หนองบุนนาก,หนองไม้ไผ่,บ้านหนองตะลุมปุ๊ก,แปลงปลูก,แปลงปลูก,0.98
-2026-1-7,522,นายนิรันดร์ อินทพันธ์,5,นครราชสีมา,วังน้ำเขียว,อุดมทรัพย์,บ้านหนองโสมง,แปลงปลูก,แปลงปลูก,0.84
-2025-12-19,803,นายธีระพงศ์ ทองกุล,8,นครราชสีมา,ปักธงชัย,บ่อปลาทอง,บ้านบ่อปลา,แปลงปลูก,แปลงปลูก,0.51
-2025-7-19,703,นายอดุลย์ศักดิ์ อุทานุเคราะห์,7,นครราชสีมา,ครบุรี,มาบตะโกเอน,บ้านบุมะค่า,แปลงปลูก,แปลงปลูก,,
-2025-8-19,703,นายอดุลย์ศักดิ์ อุทานุเคราะห์,7,นครราชสีมา,ครบุรี,สระว่านพระยา,บ้านสระว่านพระยา,แปลงปลูก,แปลงปลูก,,`;
-
-        // ตัวอย่างข้อมูลอื่นๆ
-        const customersCSV = `customer_id,name,email,phone,city,join_date
-C001,สมชาย ใจดี,somchai@email.com,0812345678,กรุงเทพฯ,2022-01-15
-C002,สุนีย์ รักงาน,sunee@email.com,0898765432,เชียงใหม่,2021-08-22
-C003,วิเชียร ตั้งใจ,wichian@email.com,0823456789,ภูเก็ต,2023-03-10
-C004,พรทิพย์ สุขใจ,porntip@email.com,,ขอนแก่น,2022-11-05
-C005,อนันต์ เก่งงาน,anant@email.com,0834567890,ชลบุรี,2021-12-30`;
-
-        const productsCSV = `product_id,product_name,category,price,stock,unit
-P001,น้ำดื่ม,เครื่องดื่ม,10,100,ขวด
-P002,ขนมปัง,อาหาร,25,50,ชิ้น
-P003,สบู่ก้อน,เครื่องสำอาง,15,,อัน
-P004,นมสด,เครื่องดื่ม,20,75,กล่อง
-P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
-
         // สร้างขั้นตอนในหน้าเว็บ
         const stepsContainer = document.getElementById('stepsContainer');
         let currentStep = 1;
@@ -875,6 +957,10 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
         // ตัวแปรเก็บข้อมูล
         let uploadedData = null;
         let processedData = null;
+        let allDataRows = []; // เก็บข้อมูลทั้งหมด
+        let displayedColumns = []; // คอลัมน์ที่กำลังแสดง
+        let isEditMode = false; // โหมดแก้ไข
+        let editedCells = new Map(); // เก็บเซลล์ที่แก้ไขแล้ว
         
         // อ้างอิงองค์ประกอบ DOM
         const csvFileInput = document.getElementById('csvFileInput');
@@ -888,14 +974,10 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
         const processBtn = document.getElementById('processBtn');
         const resetBtn = document.getElementById('resetBtn');
         const downloadBtn = document.getElementById('downloadBtn');
-        const editBtn = document.getElementById('editBtn');
         const dataPreview = document.getElementById('dataPreview');
         const dataTable = document.getElementById('dataTable');
         const rowCount = document.getElementById('rowCount');
         const colCount = document.getElementById('colCount');
-        const sampleFile1 = document.getElementById('sampleFile1');
-        const sampleFile2 = document.getElementById('sampleFile2');
-        const sampleFile3 = document.getElementById('sampleFile3');
         const dashboardSection = document.getElementById('dashboardSection');
         const duplicateBar = document.getElementById('duplicateBar');
         const emptyBar = document.getElementById('emptyBar');
@@ -905,6 +987,18 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
         const correctCount = document.getElementById('correctCount');
         const errorCount = document.getElementById('errorCount');
         const loadingSpinner = document.getElementById('loadingSpinner');
+        const columnSelector = document.getElementById('columnSelector');
+        const columnList = document.getElementById('columnList');
+        const selectAllColumns = document.getElementById('selectAllColumns');
+        const deselectAllColumns = document.getElementById('deselectAllColumns');
+        const applyColumnSelection = document.getElementById('applyColumnSelection');
+        const toggleColumnSelector = document.getElementById('toggleColumnSelector');
+        const editControls = document.getElementById('editControls');
+        const saveAllBtn = document.getElementById('saveAllBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const toggleEditMode = document.getElementById('toggleEditMode');
+        const editMessage = document.getElementById('editMessage');
+        const scrollInfo = document.getElementById('scrollInfo');
         
         // ฟังก์ชันอ่านไฟล์ CSV
         function readCSVFile(file) {
@@ -920,23 +1014,20 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
             });
         }
         
-        // ฟังก์ชันแยกข้อมูล CSV สำหรับไฟล์ขนาดใหญ่ (ประสิทธิภาพสูง)
+        // ฟังก์ชันแยกข้อมูล CSV สำหรับไฟล์ขนาดใหญ่
         function parseCSV(csvText) {
             const lines = csvText.split('\n').filter(line => line.trim() !== '');
             if (lines.length === 0) {
                 throw new Error('ไฟล์ CSV ว่างเปล่า');
             }
             
-            // ใช้วิธี split แบบง่ายสำหรับไฟล์ขนาดใหญ่
-            const headers = lines[0].split(',').map(h => h.trim());
+            // แยก header
+            const headers = parseCSVLine(lines[0]);
             const data = [];
             
-            // จำกัดการแสดงผลในตัวอย่างให้แค่ 100 แถวแรกเพื่อประสิทธิภาพ
-            const maxPreviewRows = 100;
-            const totalRows = lines.length - 1;
-            
-            for (let i = 1; i < Math.min(lines.length, maxPreviewRows + 1); i++) {
-                const values = lines[i].split(',').map(v => v.trim());
+            // เก็บข้อมูลทั้งหมด
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
                 const row = {};
                 
                 headers.forEach((header, index) => {
@@ -952,11 +1043,39 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 headers,
                 data,
                 rawText: csvText,
-                totalRows: totalRows
+                totalRows: data.length
             };
         }
         
-        // ฟังก์ชันตรวจสอบข้อมูลด้วย AI (จำลอง) สำหรับข้อมูลเกษตรกร
+        // ฟังก์ชันแยกแต่ละบรรทัดของ CSV (รองรับ comma ใน quoted strings)
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    // ถ้าเจอ quote ที่ไม่ถูก escape
+                    if (i === 0 || line[i-1] !== '\\') {
+                        inQuotes = !inQuotes;
+                    } else {
+                        current += char;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            result.push(current.trim());
+            return result;
+        }
+        
+        // ฟังก์ชันตรวจสอบข้อมูลด้วย AI (จำลอง)
         function analyzeDataWithAI(data) {
             // จำลองการตรวจสอบด้วย AI
             const analyzedData = JSON.parse(JSON.stringify(data));
@@ -978,16 +1097,17 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 });
             });
             
-            // ตรวจสอบข้อมูลซ้ำ (เฉพาะข้อมูลเกษตรกร)
+            // ตรวจสอบข้อมูลซ้ำ (จำลองสำหรับข้อมูลตัวอย่าง)
             const seenRows = new Set();
             const duplicateIndices = [];
             
-            analyzedData.data.forEach((row, index) => {
+            // ใช้แถวแรก 100 แถวเพื่อประหยัดทรัพยากร
+            const sampleRows = analyzedData.data.slice(0, 100);
+            
+            sampleRows.forEach((row, index) => {
                 // สร้าง key สำหรับตรวจสอบข้อมูลซ้ำ
-                const keyFields = ['รหัสนักเกษตร', 'ชื่อนักเกษตร', 'จังหวัด', 'อำเภอ'];
-                const rowKey = keyFields.map(field => row[field] || '').join('|');
-                
-                if (seenRows.has(rowKey) && rowKey !== '') {
+                const rowKey = JSON.stringify(row);
+                if (seenRows.has(rowKey)) {
                     duplicateIndices.push(index);
                     issues.duplicates++;
                 } else {
@@ -997,37 +1117,41 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
             
             // ทำเครื่องหมายแถวที่ซ้ำ
             duplicateIndices.forEach(index => {
-                analyzedData.data[index]._isDuplicate = true;
+                if (analyzedData.data[index]) {
+                    analyzedData.data[index]._isDuplicate = true;
+                }
             });
             
-            // ตรวจสอบรูปแบบข้อมูลเฉพาะสำหรับข้อมูลเกษตรกร
+            // ตรวจสอบรูปแบบข้อมูล (จำลอง)
             analyzedData.data.forEach((row, index) => {
-                // ตรวจสอบรูปแบบวันที่
-                if (row['วันที่วัดแปลง'] && !/^\d{4}-\d{2}-\d{2}$/.test(row['วันที่วัดแปลง'])) {
-                    row._formatIssue = 'date';
-                    issues.format++;
-                }
-                // ตรวจสอบรูปแบบพื้นที่ (ควรเป็นตัวเลข)
-                if (row['พื้นที่เสียหาย'] && row['พื้นที่เสียหาย'] !== '' && isNaN(parseFloat(row['พื้นที่เสียหาย']))) {
-                    row._formatIssue = 'area';
-                    issues.format++;
-                }
-                // ตรวจสอบรูปแบบรหัสเกษตรกร
-                if (row['รหัสนักเกษตร'] && !/^[A-Za-z0-9]+$/.test(row['รหัสนักเกษตร'])) {
-                    row._formatIssue = 'id';
-                    issues.format++;
-                }
+                // ตรวจสอบรูปแบบวันที่ (คอลัมน์ที่มีคำว่า "วันที่")
+                Object.keys(row).forEach(key => {
+                    if (key.includes('วันที่') && row[key]) {
+                        // รูปแบบวันที่ที่ยอมรับ: YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY
+                        const datePatterns = [
+                            /^\d{4}-\d{2}-\d{2}$/, // YYYY-MM-DD
+                            /^\d{2}\/\d{2}\/\d{4}$/, // DD/MM/YYYY
+                            /^\d{2}-\d{2}-\d{4}$/ // DD-MM-YYYY
+                        ];
+                        
+                        const isValidDate = datePatterns.some(pattern => pattern.test(row[key]));
+                        if (!isValidDate && row[key].trim() !== '') {
+                            row._formatIssue = 'date';
+                            issues.format++;
+                        }
+                    }
+                });
             });
             
-            // คำนวณเปอร์เซ็นต์
-            const sampleCells = analyzedData.data.length * analyzedData.headers.length;
+            // คำนวณเปอร์เซ็นต์ (ประมาณการจากตัวอย่าง)
+            const sampleCells = sampleRows.length * analyzedData.headers.length;
             issues.emptyPercent = sampleCells > 0 ? Math.round((issues.empty / sampleCells) * 100) : 0;
-            issues.duplicatePercent = analyzedData.data.length > 0 ? Math.round((issues.duplicates / analyzedData.data.length) * 100) : 0;
-            issues.formatPercent = analyzedData.data.length > 0 ? Math.round((issues.format / analyzedData.data.length) * 100) : 0;
+            issues.duplicatePercent = sampleRows.length > 0 ? Math.round((issues.duplicates / sampleRows.length) * 100) : 0;
+            issues.formatPercent = sampleRows.length > 0 ? Math.round((issues.format / sampleRows.length) * 100) : 0;
             
             // คำนวณข้อมูลที่ถูกต้อง
             const totalIssues = issues.empty + issues.duplicates + issues.format;
-            const totalSampleDataPoints = analyzedData.data.length * 3; // 3 ประเภทการตรวจสอบ
+            const totalSampleDataPoints = sampleRows.length * 3; // 3 ประเภทการตรวจสอบ
             issues.correctPercent = 100 - Math.min(100, Math.round((totalIssues / totalSampleDataPoints) * 100));
             
             return {
@@ -1036,36 +1160,63 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
             };
         }
         
-        // ฟังก์ชันแสดงข้อมูลในตาราง (แสดงเฉพาะคอลัมน์สำคัญ)
-        function displayDataTable(data, issues) {
+        // ฟังก์ชันสร้าง column selector
+        function createColumnSelector(headers) {
+            columnList.innerHTML = '';
+            
+            headers.forEach((header, index) => {
+                const columnItem = document.createElement('div');
+                columnItem.className = 'column-item';
+                
+                const checkboxId = `col-${index}`;
+                columnItem.innerHTML = `
+                    <input type="checkbox" class="column-checkbox" id="${checkboxId}" checked>
+                    <label for="${checkboxId}">${header}</label>
+                `;
+                
+                columnList.appendChild(columnItem);
+            });
+            
+            // คอลัมน์ที่แสดงทั้งหมดเริ่มต้น
+            displayedColumns = [...headers];
+        }
+        
+        // ฟังก์ชันแสดงข้อมูลในตาราง (แสดงคอลัมน์ที่เลือก)
+        function displayDataTable(data, issues, columnsToShow = null) {
             dataTable.innerHTML = '';
             
-            // เลือกแสดงเฉพาะคอลัมน์สำคัญสำหรับตัวอย่าง (ไม่เกิน 10 คอลัมน์)
-            const importantColumns = data.headers.slice(0, 10);
+            // ใช้คอลัมน์ที่เลือกหรือคอลัมน์ทั้งหมด
+            const columns = columnsToShow || data.headers;
+            
+            // เก็บข้อมูลทั้งหมด
+            allDataRows = data.data;
             
             // สร้าง header
             const thead = document.createElement('thead');
             const headerRow = document.createElement('tr');
             
-            importantColumns.forEach(header => {
+            columns.forEach(header => {
                 const th = document.createElement('th');
-                th.textContent = header.length > 20 ? header.substring(0, 20) + '...' : header;
+                th.textContent = header;
                 th.title = header;
                 headerRow.appendChild(th);
             });
             
-            // เพิ่มคอลัมน์สถานะ
-            const statusTh = document.createElement('th');
-            statusTh.textContent = 'สถานะ';
-            headerRow.appendChild(statusTh);
+            // เพิ่มคอลัมน์สถานะถ้ามี issues
+            if (issues) {
+                const statusTh = document.createElement('th');
+                statusTh.textContent = 'สถานะ';
+                headerRow.appendChild(statusTh);
+            }
             
             thead.appendChild(headerRow);
             dataTable.appendChild(thead);
             
-            // สร้าง body
+            // สร้าง body (แสดงแค่ 1000 แถวแรกเพื่อประสิทธิภาพ)
             const tbody = document.createElement('tbody');
+            const displayRows = data.data.slice(0, 1000);
             
-            data.data.forEach((row, rowIndex) => {
+            displayRows.forEach((row, rowIndex) => {
                 const tr = document.createElement('tr');
                 
                 // ตรวจสอบว่าเป็นแถวที่มีปัญหา
@@ -1073,14 +1224,19 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 let issueType = '';
                 let issueDetails = [];
                 
-                importantColumns.forEach(header => {
+                columns.forEach(header => {
                     const td = document.createElement('td');
+                    td.className = 'editable-cell';
+                    td.dataset.row = rowIndex;
+                    td.dataset.col = header;
+                    td.dataset.originalValue = row[header] || '';
+                    
                     const value = row[header] || '';
-                    td.textContent = value.length > 30 ? value.substring(0, 30) + '...' : value;
+                    td.textContent = value;
                     td.title = value;
                     
                     // ตรวจสอบว่ามีปัญหาเรื่องค่าว่าง
-                    if (row[`${header}_issue`] === 'empty') {
+                    if (issues && row[`${header}_issue`] === 'empty') {
                         td.classList.add('empty-cell');
                         hasIssue = true;
                         if (!issueDetails.includes('ค่าว่าง')) {
@@ -1092,7 +1248,7 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 });
                 
                 // ตรวจสอบว่ามีปัญหาเรื่องข้อมูลซ้ำ
-                if (row._isDuplicate) {
+                if (issues && row._isDuplicate) {
                     tr.classList.add('duplicate-row');
                     hasIssue = true;
                     issueType = 'duplicate';
@@ -1102,32 +1258,30 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 }
                 
                 // ตรวจสอบปัญหารูปแบบข้อมูล
-                if (row._formatIssue) {
+                if (issues && row._formatIssue) {
                     hasIssue = true;
                     issueType = 'format';
                     if (row._formatIssue === 'date' && !issueDetails.includes('วันที่ผิดรูปแบบ')) {
                         issueDetails.push('วันที่ผิดรูปแบบ');
-                    } else if (row._formatIssue === 'area' && !issueDetails.includes('พื้นที่ไม่ใช่ตัวเลข')) {
-                        issueDetails.push('พื้นที่ไม่ใช่ตัวเลข');
-                    } else if (row._formatIssue === 'id' && !issueDetails.includes('รหัสผิดรูปแบบ')) {
-                        issueDetails.push('รหัสผิดรูปแบบ');
                     }
                 }
                 
-                // เพิ่มคอลัมน์สถานะ
-                const statusTd = document.createElement('td');
-                if (hasIssue) {
-                    let statusText = '';
-                    if (issueDetails.length > 0) {
-                        statusText = `<span style="color: #ff9800;"><i class="fas fa-exclamation-circle"></i> ${issueDetails.join(', ')}</span>`;
+                // เพิ่มคอลัมน์สถานะถ้ามี issues
+                if (issues) {
+                    const statusTd = document.createElement('td');
+                    if (hasIssue) {
+                        let statusText = '';
+                        if (issueDetails.length > 0) {
+                            statusText = `<span style="color: #ff9800;"><i class="fas fa-exclamation-circle"></i> ${issueDetails.join(', ')}</span>`;
+                        }
+                        statusTd.innerHTML = statusText;
+                        tr.classList.add('error-row');
+                    } else {
+                        statusTd.innerHTML = '<span style="color: #4caf50;"><i class="fas fa-check-circle"></i> ถูกต้อง</span>';
                     }
-                    statusTd.innerHTML = statusText;
-                    tr.classList.add('error-row');
-                } else {
-                    statusTd.innerHTML = '<span style="color: #4caf50;"><i class="fas fa-check-circle"></i> ถูกต้อง</span>';
+                    statusTd.title = issueDetails.join(', ');
+                    tr.appendChild(statusTd);
                 }
-                statusTd.title = issueDetails.join(', ');
-                tr.appendChild(statusTd);
                 
                 tbody.appendChild(tr);
             });
@@ -1135,8 +1289,198 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
             dataTable.appendChild(tbody);
             
             // อัพเดทจำนวนแถวและคอลัมน์
-            rowCount.textContent = `${data.totalRows} แถว (แสดง ${data.data.length} แถวแรก)`;
-            colCount.textContent = `${data.headers.length} คอลัมน์ (แสดง ${importantColumns.length} คอลัมน์แรก)`;
+            rowCount.textContent = `${data.totalRows} แถว (แสดง ${displayRows.length} แถวแรก)`;
+            colCount.textContent = `${data.headers.length} คอลัมน์ (แสดง ${columns.length} คอลัมน์)`;
+            
+            // แสดงข้อความเลื่อนถ้ามีคอลัมน์มาก
+            if (columns.length > 10) {
+                scrollInfo.classList.add('show');
+            } else {
+                scrollInfo.classList.remove('show');
+            }
+        }
+        
+        // ฟังก์ชันเปิดโหมดแก้ไข
+        function enableEditMode() {
+            isEditMode = true;
+            editControls.classList.add('show');
+            toggleEditMode.innerHTML = '<i class="fas fa-times"></i> ปิดโหมดแก้ไข';
+            
+            // เพิ่ม event listener สำหรับการดับเบิลคลิก
+            document.querySelectorAll('.editable-cell').forEach(cell => {
+                cell.addEventListener('dblclick', handleCellDoubleClick);
+            });
+            
+            showEditMessage('โหมดแก้ไขเปิดใช้งานแล้ว ดับเบิลคลิกที่เซลล์ใดๆ เพื่อแก้ไขข้อมูล', false);
+        }
+        
+        // ฟังก์ชันปิดโหมดแก้ไข
+        function disableEditMode() {
+            isEditMode = false;
+            toggleEditMode.innerHTML = '<i class="fas fa-edit"></i> เปิดโหมดแก้ไข';
+            
+            // ลบ event listener
+            document.querySelectorAll('.editable-cell').forEach(cell => {
+                cell.removeEventListener('dblclick', handleCellDoubleClick);
+            });
+            
+            // รีเซ็ตการแก้ไขทั้งหมด
+            cancelAllEdits();
+            
+            showEditMessage('โหมดแก้ไขปิดใช้งานแล้ว', false);
+        }
+        
+        // ฟังก์ชันจัดการการดับเบิลคลิกเซลล์
+        function handleCellDoubleClick(e) {
+            if (!isEditMode) return;
+            
+            const cell = e.target;
+            if (!cell.classList.contains('editable-cell')) return;
+            
+            // เริ่มการแก้ไขเซลล์
+            startCellEdit(cell);
+        }
+        
+        // ฟังก์ชันเริ่มแก้ไขเซลล์
+        function startCellEdit(cell) {
+            // เก็บค่าเดิม
+            const originalValue = cell.dataset.originalValue;
+            
+            // สร้าง input field
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'cell-input';
+            input.value = originalValue;
+            
+            // ล้างเนื้อหาเซลล์และเพิ่ม input
+            cell.textContent = '';
+            cell.appendChild(input);
+            cell.classList.add('editing');
+            
+            // โฟกัสที่ input
+            input.focus();
+            input.select();
+            
+            // เก็บ reference ไปยัง input
+            cell._currentInput = input;
+            
+            // Event listeners สำหรับ input
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    finishCellEdit(cell, input.value);
+                } else if (e.key === 'Escape') {
+                    cancelCellEdit(cell, originalValue);
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                // ใช้ setTimeout เพื่อให้คลิก其他地方ได้ก่อน
+                setTimeout(() => {
+                    if (cell.classList.contains('editing')) {
+                        finishCellEdit(cell, input.value);
+                    }
+                }, 100);
+            });
+        }
+        
+        // ฟังก์ชันบันทึกการแก้ไขเซลล์
+        function finishCellEdit(cell, newValue) {
+            const rowIndex = parseInt(cell.dataset.row);
+            const colName = cell.dataset.col;
+            const originalValue = cell.dataset.originalValue;
+            
+            // อัพเดทค่าในเซลล์
+            cell.textContent = newValue;
+            cell.classList.remove('editing');
+            cell.title = newValue;
+            
+            // อัพเดทค่าในข้อมูล
+            if (allDataRows[rowIndex]) {
+                allDataRows[rowIndex][colName] = newValue;
+                
+                // เก็บการแก้ไข
+                const editKey = `${rowIndex}_${colName}`;
+                editedCells.set(editKey, {
+                    row: rowIndex,
+                    col: colName,
+                    oldValue: originalValue,
+                    newValue: newValue
+                });
+                
+                showEditMessage(`บันทึกการแก้ไขแถว ${rowIndex + 1}, คอลัมน์ "${colName}"`, false);
+            }
+            
+            // ลบ input
+            delete cell._currentInput;
+        }
+        
+        // ฟังก์ชันยกเลิกการแก้ไขเซลล์
+        function cancelCellEdit(cell, originalValue) {
+            cell.textContent = originalValue;
+            cell.classList.remove('editing');
+            cell.title = originalValue;
+            
+            delete cell._currentInput;
+        }
+        
+        // ฟังก์ชันยกเลิกการแก้ไขทั้งหมด
+        function cancelAllEdits() {
+            editedCells.clear();
+            
+            // รีเซ็ตค่าทั้งหมดในตาราง
+            document.querySelectorAll('.editable-cell').forEach(cell => {
+                const originalValue = cell.dataset.originalValue;
+                cell.textContent = originalValue;
+                cell.title = originalValue;
+                cell.classList.remove('editing');
+                
+                // รีเซ็ตในข้อมูล
+                const rowIndex = parseInt(cell.dataset.row);
+                const colName = cell.dataset.col;
+                
+                if (allDataRows[rowIndex]) {
+                    allDataRows[rowIndex][colName] = originalValue;
+                }
+            });
+            
+            showEditMessage('ยกเลิกการแก้ไขทั้งหมดแล้ว', false);
+        }
+        
+        // ฟังก์ชันบันทึกการแก้ไขทั้งหมด
+        function saveAllEdits() {
+            if (editedCells.size === 0) {
+                showEditMessage('ไม่มีการแก้ไขใดๆ ที่ต้องบันทึก', false);
+                return;
+            }
+            
+            // อัพเดทค่า original value
+            editedCells.forEach((edit, key) => {
+                const cell = document.querySelector(`[data-row="${edit.row}"][data-col="${edit.col}"]`);
+                if (cell) {
+                    cell.dataset.originalValue = edit.newValue;
+                }
+            });
+            
+            showEditMessage(`บันทึกการแก้ไข ${editedCells.size} เซลล์เรียบร้อยแล้ว`, false);
+            
+            // รีเซ็ต editedCells
+            editedCells.clear();
+        }
+        
+        // ฟังก์ชันแสดงข้อความแก้ไข
+        function showEditMessage(message, isError = false) {
+            editMessage.textContent = message;
+            editMessage.classList.remove('error');
+            editMessage.classList.add('show');
+            
+            if (isError) {
+                editMessage.classList.add('error');
+            }
+            
+            // ซ่อนข้อความหลังจาก 3 วินาที
+            setTimeout(() => {
+                editMessage.classList.remove('show');
+            }, 3000);
         }
         
         // ฟังก์ชันอัพเดท Dashboard
@@ -1232,7 +1576,6 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 
                 // เปิดใช้งานปุ่มดาวน์โหลด
                 downloadBtn.disabled = false;
-                editBtn.disabled = false;
                 
                 // แสดงข้อมูลสรุป
                 showSummary(processedData.issues);
@@ -1263,12 +1606,19 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
         function resetAll() {
             uploadedData = null;
             processedData = null;
+            allDataRows = [];
+            displayedColumns = [];
+            isEditMode = false;
+            editedCells.clear();
+            
             dataPreview.style.display = 'none';
             dashboardSection.classList.remove('show');
             processBtn.disabled = true;
             downloadBtn.disabled = true;
-            editBtn.disabled = true;
             fileInfo.classList.remove('show');
+            columnSelector.classList.remove('show');
+            editControls.classList.remove('show');
+            editMessage.classList.remove('show');
             loadingSpinner.style.display = 'none';
             
             // รีเซ็ตกราฟ
@@ -1364,8 +1714,14 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 fileCols.textContent = uploadedData.headers.length;
                 fileInfo.classList.add('show');
                 
-                // แสดงข้อมูลตัวอย่าง (เฉพาะ 100 แถวแรก)
-                displayDataTable(uploadedData, {});
+                // สร้าง column selector
+                createColumnSelector(uploadedData.headers);
+                
+                // แสดงข้อมูลทั้งหมด (แสดงแค่ 50 คอลัมน์แรกเพื่อเริ่มต้น)
+                const initialColumns = uploadedData.headers.slice(0, 50);
+                displayDataTable(uploadedData, null, initialColumns);
+                displayedColumns = initialColumns;
+                
                 dataPreview.style.display = 'block';
                 processBtn.disabled = false;
                 
@@ -1373,7 +1729,7 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 updateStepStatus(1, 'active');
                 updateStepStatus(2, '');
                 
-                alert(`✅ โหลดไฟล์ "${file.name}" สำเร็จ\n📊 พบ ${uploadedData.totalRows} แถว, ${uploadedData.headers.length} คอลัมน์\n💡 ระบบแสดงตัวอย่าง ${uploadedData.data.length} แถวแรก`);
+                alert(`✅ โหลดไฟล์ "${file.name}" สำเร็จ\n📊 พบ ${uploadedData.totalRows} แถว, ${uploadedData.headers.length} คอลัมน์\n💡 ระบบแสดง ${initialColumns.length} คอลัมน์แรก (ใช้ปุ่มเลือกคอลัมน์เพื่อแสดงคอลัมน์ทั้งหมด)`);
             } catch (error) {
                 alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
             } finally {
@@ -1386,20 +1742,25 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
         resetBtn.addEventListener('click', resetAll);
         
         downloadBtn.addEventListener('click', () => {
-            if (processedData && uploadedData) {
-                // สร้างไฟล์ CSV จากข้อมูลที่ประมวลผลแล้ว
-                let csvContent = uploadedData.headers.join(',') + '\n';
-                
-                // ใช้ข้อมูลดิบทั้งหมด (ไม่ใช่แค่ตัวอย่าง)
-                const allLines = uploadedData.rawText.split('\n');
+            if (uploadedData) {
+                // สร้างไฟล์ CSV จากข้อมูลทั้งหมด (รวมการแก้ไข)
+                let csvContent = '';
                 
                 // เขียน header
-                csvContent = allLines[0] + '\n';
+                csvContent = uploadedData.headers.join(',') + '\n';
                 
-                // เขียนข้อมูลทั้งหมด (อาจมีการแก้ไขตามผลการประมวลผลในเวอร์ชันจริง)
-                for (let i = 1; i < allLines.length; i++) {
-                    csvContent += allLines[i] + '\n';
-                }
+                // เขียนข้อมูลทั้งหมด
+                allDataRows.forEach(row => {
+                    const rowValues = uploadedData.headers.map(header => {
+                        // Escape commas in values
+                        let value = row[header] || '';
+                        if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                            value = '"' + value.replace(/"/g, '""') + '"';
+                        }
+                        return value;
+                    });
+                    csvContent += rowValues.join(',') + '\n';
+                });
                 
                 // สร้าง Blob และดาวน์โหลด
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1412,85 +1773,70 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
                 link.click();
                 document.body.removeChild(link);
                 
-                alert(`✅ ดาวน์โหลดไฟล์ cleaned_${fileName.textContent || 'data.csv'} สำเร็จ!\n\nไฟล์ประกอบด้วย:\n- ${uploadedData.totalRows} แถวข้อมูล\n- ${uploadedData.headers.length} คอลัมน์\n- ข้อมูลผ่านการตรวจสอบด้วย AI แล้ว`);
+                alert(`✅ ดาวน์โหลดไฟล์ cleaned_${fileName.textContent || 'data.csv'} สำเร็จ!\n\nไฟล์ประกอบด้วย:\n- ${uploadedData.totalRows} แถวข้อมูล\n- ${uploadedData.headers.length} คอลัมน์\n- รวมการแก้ไขทั้งหมดที่บันทึกแล้ว`);
             }
         });
         
-        editBtn.addEventListener('click', () => {
-            alert('📝 เปิดหน้าแก้ไขข้อมูล... (ในเวอร์ชันจริงควรมีหน้าแก้ไขข้อมูลแบบโต้ตอบสำหรับไฟล์ขนาดใหญ่)');
+        // Column selector controls
+        toggleColumnSelector.addEventListener('click', () => {
+            columnSelector.classList.toggle('show');
         });
         
-        sampleFile1.addEventListener('click', async () => {
-            try {
-                uploadedData = parseCSV(customersCSV);
-                
-                // แสดงข้อมูลไฟล์
-                fileName.textContent = 'customers.csv';
-                fileSize.textContent = formatFileSize(customersCSV.length);
-                fileRows.textContent = uploadedData.totalRows;
-                fileCols.textContent = uploadedData.headers.length;
-                fileInfo.classList.add('show');
-                
-                displayDataTable(uploadedData, {});
-                dataPreview.style.display = 'block';
-                processBtn.disabled = false;
-                
-                updateStepStatus(1, 'active');
-                updateStepStatus(2, '');
-                
-                alert('✅ โหลดไฟล์ตัวอย่าง customers.csv สำเร็จ');
-            } catch (error) {
-                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+        selectAllColumns.addEventListener('click', () => {
+            document.querySelectorAll('.column-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+        });
+        
+        deselectAllColumns.addEventListener('click', () => {
+            document.querySelectorAll('.column-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        });
+        
+        applyColumnSelection.addEventListener('click', () => {
+            const selectedColumns = [];
+            document.querySelectorAll('.column-checkbox').forEach((checkbox, index) => {
+                if (checkbox.checked) {
+                    selectedColumns.push(uploadedData.headers[index]);
+                }
+            });
+            
+            if (selectedColumns.length === 0) {
+                alert('กรุณาเลือกคอลัมน์อย่างน้อย 1 คอลัมน์');
+                return;
+            }
+            
+            displayedColumns = selectedColumns;
+            
+            if (processedData) {
+                displayDataTable(processedData.data, processedData.issues, selectedColumns);
+            } else {
+                displayDataTable(uploadedData, null, selectedColumns);
+            }
+            
+            columnSelector.classList.remove('show');
+            
+            // ถ้าโหมดแก้ไขเปิดอยู่ ให้เปิดใหม่
+            if (isEditMode) {
+                setTimeout(() => {
+                    enableEditMode();
+                }, 100);
             }
         });
         
-        sampleFile2.addEventListener('click', async () => {
-            try {
-                uploadedData = parseCSV(sugarcaneCSV);
-                
-                // แสดงข้อมูลไฟล์
-                fileName.textContent = 'sugarcane_data.csv';
-                fileSize.textContent = formatFileSize(sugarcaneCSV.length);
-                fileRows.textContent = uploadedData.totalRows;
-                fileCols.textContent = uploadedData.headers.length;
-                fileInfo.classList.add('show');
-                
-                displayDataTable(uploadedData, {});
-                dataPreview.style.display = 'block';
-                processBtn.disabled = false;
-                
-                updateStepStatus(1, 'active');
-                updateStepStatus(2, '');
-                
-                alert('✅ โหลดไฟล์ตัวอย่าง sugarcane_data.csv สำเร็จ\n\nข้อมูลเกษตรกรปลูกอ้อยประกอบด้วย:\n- ข้อมูลแปลงปลูกอ้อย\n- รายละเอียดเกษตรกร\n- พื้นที่ปลูกและเสียหาย\n- ข้อมูลการตรวจสอบแปลง');
-            } catch (error) {
-                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+        // Edit mode controls
+        toggleEditMode.addEventListener('click', () => {
+            if (isEditMode) {
+                disableEditMode();
+            } else {
+                enableEditMode();
             }
         });
         
-        sampleFile3.addEventListener('click', async () => {
-            try {
-                uploadedData = parseCSV(productsCSV);
-                
-                // แสดงข้อมูลไฟล์
-                fileName.textContent = 'products.csv';
-                fileSize.textContent = formatFileSize(productsCSV.length);
-                fileRows.textContent = uploadedData.totalRows;
-                fileCols.textContent = uploadedData.headers.length;
-                fileInfo.classList.add('show');
-                
-                displayDataTable(uploadedData, {});
-                dataPreview.style.display = 'block';
-                processBtn.disabled = false;
-                
-                updateStepStatus(1, 'active');
-                updateStepStatus(2, '');
-                
-                alert('✅ โหลดไฟล์ตัวอย่าง products.csv สำเร็จ');
-            } catch (error) {
-                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
-            }
-        });
+        saveAllBtn.addEventListener('click', saveAllEdits);
+        
+        cancelEditBtn.addEventListener('click', cancelAllEdits);
         
         // เปิดขั้นตอนแรกเมื่อคลิก
         document.querySelectorAll('.step-header').forEach(header => {
@@ -1515,3 +1861,4 @@ P005,แชมพู,เครื่องสำอาง,120,30,ขวด`;
     </script>
 </body>
 </html>
+  
