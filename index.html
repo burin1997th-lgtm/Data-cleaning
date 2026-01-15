@@ -1,64 +1,207 @@
-function processData() {
-    if (jsonData.length === 0) return alert("กรุณาอัปโหลดไฟล์ก่อน");
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Data Cleaning System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+        .duplicate-row { background-color: #fff7ed; border-left: 4px solid #f97316; }
+        .empty-cell { background-color: #fee2e2; border: 1px solid #ef4444 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
 
-    const seenRows = {}; // ใช้เก็บ String ของแถวและ Index ที่พบครั้งแรก
-    const duplicateMap = new Map(); // เก็บ index ของแถวที่ซ้ำ และระบุว่าซ้ำกับ index ไหน
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden">
+        <div class="bg-blue-600 p-6 text-white">
+            <h1 class="text-2xl font-bold">ระบบ Clean Data อัจฉริยะ</h1>
+            <p class="text-blue-100 text-sm mt-1">อัปโหลด ตรวจสอบ และแก้ไขข้อมูลตามเงื่อนไข</p>
+        </div>
 
-    // 1. Logic ตรวจสอบแถวซ้ำ (Check Duplicate Rows)
-    jsonData.forEach((row, currentIndex) => {
-        const rowString = JSON.stringify(row);
-        
-        if (seenRows.hasOwnProperty(rowString)) {
-            // ถ้าเคยเจอแล้ว ให้บันทึกว่าแถวปัจจุบัน (currentIndex) ซ้ำกับแถวแรกที่เจอ (seenRows[rowString])
-            duplicateMap.set(currentIndex, seenRows[rowString] + 1); 
-        } else {
-            // ถ้ายังไม่เคยเจอ ให้บันทึก index ไว้เป็นต้นแบบ
-            seenRows[rowString] = currentIndex;
-        }
-    });
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <h2 class="font-semibold text-gray-700 mb-3 flex items-center">
+                        <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center mr-2 text-sm">1</span>
+                        กำหนดเงื่อนไขข้อมูล
+                    </h2>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <p>• ตรวจสอบข้อมูลซ้ำแบบทั้งแถว</p>
+                        <p>• ตรวจสอบช่องว่าง (Missing Value)</p>
+                        <p>• ปรับตัวอักษรให้มาตรฐาน (Trim Space)</p>
+                    </div>
+                </div>
 
-    // 2. แสดงผลบนตารางพร้อมแจ้งเตือนตำแหน่ง
-    renderTableWithAlert(jsonData, duplicateMap);
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <h2 class="font-semibold text-gray-700 mb-3 flex items-center">
+                        <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center mr-2 text-sm">2</span>
+                        รับไฟล์เข้าระบบ
+                    </h2>
+                    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" 
+                        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                    <p class="text-xs text-gray-400 mt-2 italic">* รองรับไฟล์ Excel (.xlsx) และ CSV</p>
+                </div>
+            </div>
 
-    if (duplicateMap.size > 0) {
-        alert(`พบข้อมูลซ้ำกันทั้งหมด ${duplicateMap.size} จุด กรุณาตรวจสอบแถวที่เป็นสีส้ม`);
-    } else {
-        alert("ไม่พบข้อมูลซ้ำ (Perfect Data!)");
-    }
-}
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="processDataAI()" class="flex items-center bg-indigo-600 text-white px-5 py-2.5 rounded-lg hover:bg-indigo-700 transition">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    3. AI เช็คข้อมูลตามเงื่อนไข
+                </button>
+                <button onclick="exportToExcel()" class="flex items-center bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-700 transition">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    4. นำไฟล์ออกไปใช้
+                </button>
+            </div>
 
-function renderTableWithAlert(data, duplicateMap) {
-    const head = document.getElementById('tableHead');
-    const body = document.getElementById('tableBody');
-    const cols = Object.keys(data[0]);
-    
-    body.innerHTML = '';
-
-    data.forEach((row, index) => {
-        const tr = document.createElement('tr');
-        const isDuplicate = duplicateMap.has(index);
-        
-        // ถ้าเป็นแถวที่ซ้ำ ให้ไฮไลท์สีส้ม และเพิ่ม Tooltip บอกว่าซ้ำกับแถวไหน
-        if (isDuplicate) {
-            tr.className = "bg-orange-50 border-l-4 border-orange-500 hover:bg-orange-100";
-            tr.title = `ข้อมูลซ้ำกับแถวที่ ${duplicateMap.get(index)}`;
-        } else {
-            tr.className = "hover:bg-gray-50 border-b";
-        }
-
-        cols.forEach(col => {
-            const td = document.createElement('td');
-            td.className = "border p-2 text-sm relative";
+            <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
             
-            // เพิ่มข้อความกำกับเล็กๆ ในคอลัมน์แรกของแถวที่ซ้ำ
-            if (isDuplicate && col === cols[0]) {
-                td.innerHTML = `${row[col]} <span class="text-xs text-orange-600 font-bold block">[ซ้ำกับแถวที่ ${duplicateMap.get(index)}]</span>`;
-            } else {
-                td.innerText = row[col] || '-';
-            }
-            
-            tr.appendChild(td);
+            <div class="overflow-x-auto border rounded-lg shadow-inner bg-gray-100" style="max-height: 500px;">
+                <table id="dataTable" class="min-w-full border-collapse bg-white">
+                    <thead class="sticky top-0 bg-gray-200 shadow-sm">
+                        <tr id="tableHead"></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="100%" class="p-10 text-center text-gray-400">ยังไม่มีข้อมูล กรุณาอัปโหลดไฟล์</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rawData = [];
+        let columnHeaders = [];
+
+        // 1. อ่านไฟล์ Excel/CSV
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = new Uint8Array(event.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[sheetName];
+                
+                // แปลงเป็น JSON Object
+                rawData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+                if (rawData.length > 0) {
+                    columnHeaders = Object.keys(rawData[0]);
+                    renderTable(rawData, new Map());
+                    showStatus("โหลดไฟล์เรียบร้อยแล้ว กรุณากดปุ่มตรวจสอบ", "blue");
+                }
+            };
+            reader.readAsArrayBuffer(file);
         });
-        body.appendChild(tr);
-    });
-}
+
+        // 2. ฟังก์ชันแสดงตาราง
+        function renderTable(data, duplicateMap) {
+            const head = document.getElementById('tableHead');
+            const body = document.getElementById('tableBody');
+            
+            head.innerHTML = '';
+            body.innerHTML = '';
+
+            // สร้างหัวตาราง
+            columnHeaders.forEach(col => {
+                const th = document.createElement('th');
+                th.className = "px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b";
+                th.innerText = col;
+                head.appendChild(th);
+            });
+
+            // สร้างข้อมูลแต่ละแถว
+            data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                const isDup = duplicateMap.has(index);
+                
+                if (isDup) tr.className = "duplicate-row";
+                else tr.className = "border-b hover:bg-gray-50 transition";
+
+                columnHeaders.forEach(col => {
+                    const td = document.createElement('td');
+                    td.className = "px-4 py-3 text-sm text-gray-700 border-r";
+                    
+                    let cellValue = row[col];
+                    
+                    // เช็คช่องว่าง (แจ้งเตือนจุดผิด)
+                    if (cellValue === "" || cellValue === null) {
+                        td.className += " empty-cell";
+                        td.innerText = "[ว่าง]";
+                    } else {
+                        td.innerText = cellValue;
+                    }
+
+                    // ถ้าเป็นแถวซ้ำ ให้ระบุตำแหน่งในคอลัมน์แรก
+                    if (isDup && col === columnHeaders[0]) {
+                        const badge = document.createElement('span');
+                        badge.className = "ml-2 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full";
+                        badge.innerText = `ซ้ำกับแถวที่ ${duplicateMap.get(index)}`;
+                        td.appendChild(badge);
+                    }
+
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+        }
+
+        // 3. Logic: AI เช็คข้อมูล (ตรวจซ้ำและจัดรูปแบบ)
+        function processDataAI() {
+            if (rawData.length === 0) return alert("กรุณาอัปโหลดไฟล์ก่อน!");
+
+            const seenRows = {};
+            const duplicateMap = new Map();
+
+            // วนลูปเช็คข้อมูล
+            rawData = rawData.map((row, index) => {
+                // 3.1 ปรับค่าความหมายเดียวกัน (Trim ช่องว่างหน้า-หลัง)
+                let cleanedRow = {};
+                for (let key in row) {
+                    cleanedRow[key] = typeof row[key] === 'string' ? row[key].trim() : row[key];
+                }
+
+                // 3.2 ตรวจสอบข้อมูลซ้ำแบบแถว
+                const rowString = JSON.stringify(cleanedRow);
+                if (seenRows.hasOwnProperty(rowString)) {
+                    duplicateMap.set(index, seenRows[rowString] + 1);
+                } else {
+                    seenRows[rowString] = index;
+                }
+
+                return cleanedRow;
+            });
+
+            renderTable(rawData, duplicateMap);
+            
+            if (duplicateMap.size > 0) {
+                showStatus(`พบข้อมูลซ้ำทั้งหมด ${duplicateMap.size} แถว (แถวสีส้ม) และไฮไลท์จุดว่าง (สีแดง)`, "orange");
+            } else {
+                showStatus("ไม่พบข้อมูลซ้ำ ข้อมูลพร้อมใช้งาน", "green");
+            }
+        }
+
+        // 4. นำไฟล์ออก (Export)
+        function exportToExcel() {
+            if (rawData.length === 0) return alert("ไม่มีข้อมูลที่จะส่งออก");
+            const worksheet = XLSX.utils.json_to_sheet(rawData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Cleaned_Data");
+            XLSX.writeFile(workbook, "cleaned_data_result.xlsx");
+        }
+
+        function showStatus(msg, color) {
+            const status = document.getElementById('statusMessage');
+            status.innerText = msg;
+            status.className = `mb-4 p-3 rounded-lg text-sm bg-${color}-100 text-${color}-700 border border-${color}-200 block`;
+        }
+    </script>
+</body>
+</html>
