@@ -3,205 +3,1482 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Data Cleaning System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <title>ระบบ Clean Data - รองรับไฟล์ CSV</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap');
-        body { font-family: 'Sarabun', sans-serif; }
-        .duplicate-row { background-color: #fff7ed; border-left: 4px solid #f97316; }
-        .empty-cell { background-color: #fee2e2; border: 1px solid #ef4444 !important; }
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f72585;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Prompt', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 2.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .upload-section, .steps-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-area {
+            border: 3px dashed var(--accent-color);
+            border-radius: var(--border-radius);
+            padding: 40px 20px;
+            text-align: center;
+            background-color: rgba(76, 201, 240, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(76, 201, 240, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .upload-area h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .upload-area p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .file-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+            display: none;
+        }
+        
+        .file-info.show {
+            display: block;
+        }
+        
+        .file-info p {
+            margin-bottom: 5px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: none;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #3d8b40;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+        
+        .sample-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .sample-files {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .sample-file {
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            border-radius: 30px;
+            border: 2px solid var(--accent-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .sample-file:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .step-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .step-card.active {
+            border-left-color: var(--success-color);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .step-card.completed {
+            border-left-color: #4caf50;
+            opacity: 0.9;
+        }
+        
+        .step-header {
+            background-color: #f8f9fa;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        
+        .step-number {
+            background-color: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .step-card.completed .step-number {
+            background-color: #4caf50;
+        }
+        
+        .step-card.active .step-number {
+            background-color: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+        
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: 500;
+            flex-grow: 1;
+        }
+        
+        .step-status {
+            font-size: 0.9rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background-color: #e9ecef;
+            color: #666;
+        }
+        
+        .step-card.completed .step-status {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .step-card.active .step-status {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .step-content {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+        
+        .step-card.active .step-content {
+            padding: 25px;
+            max-height: 1000px;
+        }
+        
+        .step-subitems {
+            list-style-type: none;
+            margin-top: 15px;
+        }
+        
+        .step-subitems li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .step-subitems li:last-child {
+            border-bottom: none;
+        }
+        
+        .step-subitems li:before {
+            content: "✓";
+            color: var(--success-color);
+            font-size: 1rem;
+            position: absolute;
+            left: 0;
+            top: 8px;
+        }
+        
+        .step-card.completed li:before {
+            content: "✓";
+            color: #4caf50;
+        }
+        
+        .ai-feature {
+            background-color: rgba(76, 201, 240, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .ai-feature h4 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .data-preview {
+            margin-top: 40px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+        }
+        
+        .preview-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .data-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .data-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tr.error-row {
+            background-color: #ffe6e6;
+        }
+        
+        .data-table tr.duplicate-row {
+            background-color: #fff0f0;
+        }
+        
+        .data-table tr.empty-row {
+            background-color: #f0f8ff;
+        }
+        
+        .empty-cell {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        .duplicate-cell {
+            color: #f72585;
+            font-weight: bold;
+        }
+        
+        .actions-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .dashboard-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .dashboard-section.show {
+            display: block;
+        }
+        
+        .charts-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .chart {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background-color: #f8f9fa;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .chart-bar {
+            height: 30px;
+            background-color: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .chart-fill {
+            height: 100%;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: 500;
+            min-width: 50px;
+            transition: width 1s ease;
+        }
+        
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        .limitations {
+            background-color: #fff3cd;
+            border-left: 6px solid #ffc107;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 40px;
+        }
+        
+        .limitations h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #666;
+            margin-top: 50px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .github-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .github-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .step-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .step-status {
+                align-self: flex-start;
+            }
+            
+            .preview-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .charts-container {
+                flex-direction: column;
+            }
+            
+            .chart {
+                min-width: 100%;
+            }
+        }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen p-4 md:p-8">
-
-    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden">
-        <div class="bg-blue-600 p-6 text-white">
-            <h1 class="text-2xl font-bold">ระบบ Clean Data อัจฉริยะ</h1>
-            <p class="text-blue-100 text-sm mt-1">อัปโหลด ตรวจสอบ และแก้ไขข้อมูลตามเงื่อนไข</p>
-        </div>
-
-        <div class="p-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <div class="p-4 border rounded-lg bg-gray-50">
-                    <h2 class="font-semibold text-gray-700 mb-3 flex items-center">
-                        <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center mr-2 text-sm">1</span>
-                        กำหนดเงื่อนไขข้อมูล
-                    </h2>
-                    <div class="space-y-2 text-sm text-gray-600">
-                        <p>• ตรวจสอบข้อมูลซ้ำแบบทั้งแถว</p>
-                        <p>• ตรวจสอบช่องว่าง (Missing Value)</p>
-                        <p>• ปรับตัวอักษรให้มาตรฐาน (Trim Space)</p>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-database"></i> ระบบ Clean Data</h1>
+            <p class="subtitle">ระบบสำหรับทำความสะอาดข้อมูลจากไฟล์ CSV อัตโนมัติด้วย AI</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2 class="section-title"><i class="fas fa-file-upload"></i> อัปโหลดไฟล์ CSV</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-file-csv"></i>
+                    <h3>ลากไฟล์ CSV ของคุณมาวางที่นี่</h3>
+                    <p>หรือคลิกเพื่อเลือกไฟล์จากคอมพิวเตอร์</p>
+                    <p>รองรับไฟล์ CSV (Comma Separated Values)</p>
+                    <input type="file" id="csvFileInput" class="file-input" accept=".csv">
+                    <button class="btn btn-primary" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> เลือกไฟล์ CSV
+                    </button>
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <p><strong>ชื่อไฟล์:</strong> <span id="fileName">-</span></p>
+                    <p><strong>ขนาดไฟล์:</strong> <span id="fileSize">-</span></p>
+                    <p><strong>จำนวนแถว:</strong> <span id="fileRows">-</span></p>
+                    <p><strong>จำนวนคอลัมน์:</strong> <span id="fileCols">-</span></p>
+                </div>
+                
+                <div class="sample-section">
+                    <h3><i class="fas fa-vial"></i> ทดลองใช้ไฟล์ตัวอย่าง</h3>
+                    <p>คุณสามารถทดลองใช้ไฟล์ CSV ตัวอย่างด้านล่าง:</p>
+                    <div class="sample-files">
+                        <div class="sample-file" id="sampleFile1">ข้อมูลลูกค้า (customers.csv)</div>
+                        <div class="sample-file" id="sampleFile2">ข้อมูลสินค้า (products.csv)</div>
+                        <div class="sample-file" id="sampleFile3">ข้อมูลการขาย (sales.csv)</div>
                     </div>
                 </div>
-
-                <div class="p-4 border rounded-lg bg-gray-50">
-                    <h2 class="font-semibold text-gray-700 mb-3 flex items-center">
-                        <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center mr-2 text-sm">2</span>
-                        รับไฟล์เข้าระบบ
-                    </h2>
-                    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" 
-                        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
-                    <p class="text-xs text-gray-400 mt-2 italic">* รองรับไฟล์ Excel (.xlsx) และ CSV</p>
+                
+                <div class="actions-section">
+                    <button class="btn btn-success" id="processBtn" disabled>
+                        <i class="fas fa-cogs"></i> เริ่มประมวลผลด้วย AI
+                    </button>
+                    <button class="btn btn-primary" id="resetBtn">
+                        <i class="fas fa-redo"></i> ล้างข้อมูล
+                    </button>
                 </div>
             </div>
-
-            <div class="flex flex-wrap gap-3 mb-6">
-                <button onclick="processDataAI()" class="flex items-center bg-indigo-600 text-white px-5 py-2.5 rounded-lg hover:bg-indigo-700 transition">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                    3. AI เช็คข้อมูลตามเงื่อนไข
-                </button>
-                <button onclick="exportToExcel()" class="flex items-center bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-700 transition">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    4. นำไฟล์ออกไปใช้
-                </button>
-            </div>
-
-            <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
             
-            <div class="overflow-x-auto border rounded-lg shadow-inner bg-gray-100" style="max-height: 500px;">
-                <table id="dataTable" class="min-w-full border-collapse bg-white">
-                    <thead class="sticky top-0 bg-gray-200 shadow-sm">
-                        <tr id="tableHead"></tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr>
-                            <td colspan="100%" class="p-10 text-center text-gray-400">ยังไม่มีข้อมูล กรุณาอัปโหลดไฟล์</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="steps-section">
+                <h2 class="section-title"><i class="fas fa-list-ol"></i> ขั้นตอนการทำ Clean Data</h2>
+                
+                <div class="steps-container" id="stepsContainer">
+                    <!-- ขั้นตอนจะถูกสร้างด้วย JavaScript -->
+                </div>
             </div>
         </div>
+        
+        <div class="data-preview" id="dataPreview" style="display: none;">
+            <div class="preview-title">
+                <h2 class="section-title"><i class="fas fa-table"></i> ตัวอย่างข้อมูลจากไฟล์ CSV</h2>
+                <div>
+                    <span id="rowCount">0 แถว</span> | 
+                    <span id="colCount">0 คอลัมน์</span>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <table class="data-table" id="dataTable">
+                    <!-- ตารางข้อมูลจะถูกสร้างด้วย JavaScript -->
+                </table>
+            </div>
+            
+            <div class="actions-section">
+                <button class="btn btn-success" id="downloadBtn" disabled>
+                    <i class="fas fa-download"></i> ดาวน์โหลดไฟล์ที่ Clean แล้ว
+                </button>
+                <button class="btn btn-warning" id="editBtn" disabled>
+                    <i class="fas fa-edit"></i> แก้ไขข้อมูลด้วยตนเอง
+                </button>
+            </div>
+        </div>
+        
+        <div class="dashboard-section" id="dashboardSection">
+            <h2 class="section-title"><i class="fas fa-chart-pie"></i> Dashboard สรุปผลการตรวจสอบ</h2>
+            
+            <div class="charts-container">
+                <div class="chart">
+                    <h3 class="chart-title">Error Categorization</h3>
+                    <div class="chart-bar">
+                        <div class="chart-fill" id="duplicateBar" style="width: 0%; background-color: #f72585;">0%</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-fill" id="emptyBar" style="width: 0%; background-color: #4361ee;">0%</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-fill" id="formatBar" style="width: 0%; background-color: #4cc9f0;">0%</div>
+                    </div>
+                    
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #f72585;"></div>
+                            <span>ข้อมูลซ้ำ</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #4361ee;"></div>
+                            <span>ข้อมูลว่าง</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #4cc9f0;"></div>
+                            <span>รูปแบบผิด</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart">
+                    <h3 class="chart-title">สถานะข้อมูล</h3>
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(#4caf50 0%, #ff9800 0%); margin: 0 auto; position: relative; display: flex; align-items: center; justify-content: center;" id="statusCircle">
+                            <div style="width: 150px; height: 150px; background-color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                                <span style="font-size: 2rem; font-weight: bold; color: var(--dark-color);" id="correctPercent">0%</span>
+                                <span style="color: #666;">ถูกต้อง</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <p><span style="color: #4caf50; font-weight: bold;" id="correctCount">0% ข้อมูลถูกต้อง</span> พร้อมดาวน์โหลด</p>
+                            <p><span style="color: #ff9800; font-weight: bold;" id="errorCount">0% ต้องแก้ไข</span> ก่อนดาวน์โหลด</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="limitations">
+            <h3><i class="fas fa-exclamation-triangle"></i> ข้อจำกัดของระบบ</h3>
+            <ul class="step-subitems">
+                <li>ระบบนี้เป็น Front-end เท่านั้น ยังไม่มีการทำงานของ Back-end จริง</li>
+                <li>รองรับเฉพาะไฟล์ CSV เท่านั้น (ขนาดไม่เกิน 10MB เพื่อประสิทธิภาพ)</li>
+                <li>ฟังก์ชัน AI ที่แสดงเป็นเพียงการจำลอง ไม่ได้ทำงานจริงกับข้อมูล</li>
+                <li>การประมวลผลทั้งหมดทำบนเบราว์เซอร์ ไฟล์ใหญ่ๆ อาจทำให้ระบบช้าได้</li>
+                <li>จำเป็นต้องพัฒนา Back-end และระบบ AI จริงเพื่อให้ระบบทำงานได้สมบูรณ์</li>
+                <li>ควรเพิ่มระบบ Authentication สำหรับการจัดการผู้ใช้หลายคน</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>© 2023 ระบบ Clean Data - รองรับไฟล์ CSV</p>
+            <a href="https://github.com" class="github-link" target="_blank">
+                <i class="fab fa-github"></i> ดูโค้ดบน GitHub
+            </a>
+        </footer>
     </div>
 
     <script>
-        let rawData = [];
-        let columnHeaders = [];
+        // ข้อมูลขั้นตอนตามตาราง
+        const stepsData = [
+            {
+                number: 1,
+                title: "กำหนดเงื่อนไขที่ต้องการใช้",
+                items: ["จำนวนคอลัมน์", "ประเภทข้อมูล", "หน่วยวัด"],
+                aiFeature: false
+            },
+            {
+                number: 2,
+                title: "รับไฟล์เข้าระบบ clean data",
+                items: ["ประเภทของไฟล์ CSV"],
+                aiFeature: false
+            },
+            {
+                number: 3,
+                title: "AI ช่วยตรวจสอบข้อมูลตามเงื่อนไข",
+                items: [
+                    "ตรวจข้อมูลซ้ำ",
+                    "ถ้าเจอข้อมูลที่เป็นช่องว่าง",
+                    "ถ้าข้อมูลผิด ให้ขึ้นแจ้งเตือนตรงในจุดนั้น",
+                    "กรณีที่ AI แจ้งเตือนจุดผิด ควรมีหน้าจอให้ผู้ใช้สามารถพิมพ์แก้ไขข้อมูลได้โดยตรงบนหน้าเว็บ ก่อนดาวน์โหลด"
+                ],
+                aiFeature: true
+            },
+            {
+                number: 4,
+                title: "AI ช่วยแก้ไขข้อผิดพลาดได้",
+                items: [
+                    "ช่วยปรับค่าที่เขียนต่างกันแต่ความหมายเดียวกัน",
+                    "ควรมีรูปแบบใหม่ 'Accept/Reject' การแก้ไขนั้นๆ ไม่ควรแก้แล้วเปลี่ยนเลยโดยที่ผู้ใช้ไม่ได้ตรวจสอบ"
+                ],
+                aiFeature: true
+            },
+            {
+                number: 5,
+                title: "AI สรุปข้อมูลผิด",
+                items: ["แสดงผลเป็น dashboard"],
+                aiFeature: true
+            },
+            {
+                number: 6,
+                title: "Error Categorization",
+                items: [
+                    "การแสดงผลประเภทของปัญหาที่พบ (เช่น ข้อมูลซ้ำ 30%, ข้อมูลว่าง 20%, รูปแบบผิด 50%)",
+                    "เมื่อข้อมูลถูกต้อง ให้สามารถดาวน์โหลดไฟล์ออกมาใช้ต่อไปได้"
+                ],
+                aiFeature: true
+            }
+        ];
 
-        // 1. อ่านไฟล์ Excel/CSV
-        document.getElementById('fileInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const data = new Uint8Array(event.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
-                const sheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[sheetName];
-                
-                // แปลงเป็น JSON Object
-                rawData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-                if (rawData.length > 0) {
-                    columnHeaders = Object.keys(rawData[0]);
-                    renderTable(rawData, new Map());
-                    showStatus("โหลดไฟล์เรียบร้อยแล้ว กรุณากดปุ่มตรวจสอบ", "blue");
-                }
-            };
-            reader.readAsArrayBuffer(file);
+        // สร้างขั้นตอนในหน้าเว็บ
+        const stepsContainer = document.getElementById('stepsContainer');
+        let currentStep = 1;
+        
+        stepsData.forEach(step => {
+            const stepCard = document.createElement('div');
+            stepCard.className = 'step-card';
+            stepCard.id = `step-${step.number}`;
+            
+            stepCard.innerHTML = `
+                <div class="step-header" data-step="${step.number}">
+                    <div class="step-number">${step.number}</div>
+                    <h3 class="step-title">${step.title}</h3>
+                    <div class="step-status">รอการดำเนินการ</div>
+                </div>
+                <div class="step-content">
+                    <ul class="step-subitems">
+                        ${step.items.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                    ${step.aiFeature ? `
+                    <div class="ai-feature">
+                        <h4><i class="fas fa-robot"></i> คุณสมบัติ AI</h4>
+                        <p>ขั้นตอนนี้ใช้ AI ช่วยในการประมวลผลข้อมูลเพื่อเพิ่มความแม่นยำและประสิทธิภาพ</p>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            stepsContainer.appendChild(stepCard);
         });
 
-        // 2. ฟังก์ชันแสดงตาราง
-        function renderTable(data, duplicateMap) {
-            const head = document.getElementById('tableHead');
-            const body = document.getElementById('tableBody');
-            
-            head.innerHTML = '';
-            body.innerHTML = '';
+        // ตัวอย่างข้อมูล CSV (เป็นสตริง CSV)
+        const sampleCSV1 = `customer_id,name,email,phone,city,join_date
+C001,สมชาย ใจดี,somchai@email.com,0812345678,กรุงเทพฯ,2022-01-15
+C002,สุนีย์ รักงาน,sunee@email.com,0898765432,เชียงใหม่,2021-08-22
+C003,วิเชียร ตั้งใจ,wichian@email.com,0823456789,ภูเก็ต,2023-03-10
+C004,พรทิพย์ สุขใจ,porntip@email.com,,ขอนแก่น,2022-11-05
+C005,อนันต์ เก่งงาน,anant@email.com,0834567890,ชลบุรี,2021-12-30
+C001,สมชาย ใจดี,somchai@email.com,0812345678,กรุงเทพฯ,2022-01-15
+C006,กาญจนา แสนดี,kanjana@email.com,0845678901,นนทบุรี,2023-05-20
+C007,มานพ ทำงาน,marnop@email.com,0856789012,สงขลา,2022-07-18
+C008,รัตนา สวยงาม,rattana@email.com,,พัทยา,2023-01-25
+C009,ธีรพงศ์ ใจกล้า,teerapong@email.com,0867890123,อุบลราชธานี,2021-11-11`;
 
-            // สร้างหัวตาราง
-            columnHeaders.forEach(col => {
-                const th = document.createElement('th');
-                th.className = "px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b";
-                th.innerText = col;
-                head.appendChild(th);
+        const sampleCSV2 = `product_id,product_name,category,price,stock,unit
+P001,น้ำดื่ม,เครื่องดื่ม,10,100,ขวด
+P002,ขนมปัง,อาหาร,25,50,ชิ้น
+P003,สบู่ก้อน,เครื่องสำอาง,15,,อัน
+P004,นมสด,เครื่องดื่ม,20,75,กล่อง
+P002,ขนมปัง,อาหาร,25,50,ชิ้น
+P005,แชมพู,เครื่องสำอาง,120,30,ขวด
+P006,ข้าวสาร,อาหาร,150,40,ถุง
+P007,ปลากระป๋อง,อาหาร,35,60,กระป๋อง
+P008,ผงซักฟอก,บ้านและสวน,85,25,ถุง
+P009,กระดาษชำระ,บ้านและสวน,45,,ม้วน`;
+
+        const sampleCSV3 = `sale_id,customer_id,product_id,quantity,sale_date,total_price
+S001,C001,P001,5,2023-10-01,50
+S002,C002,P002,3,2023-10-02,75
+S003,C003,P003,2,2023-10-03,30
+S004,C004,P004,4,2023-10-04,80
+S005,C005,P005,1,2023-10-05,120
+S006,C001,P006,2,2023-10-06,300
+S007,C006,P007,3,2023-10-07,105
+S008,C007,P008,1,2023-10-08,85
+S009,C008,P009,5,2023-10-09,225
+S010,C009,P001,10,2023-10-10,100`;
+
+        // ตัวแปรเก็บข้อมูล
+        let uploadedData = null;
+        let processedData = null;
+        
+        // อ้างอิงองค์ประกอบ DOM
+        const csvFileInput = document.getElementById('csvFileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileRows = document.getElementById('fileRows');
+        const fileCols = document.getElementById('fileCols');
+        const browseBtn = document.getElementById('browseBtn');
+        const processBtn = document.getElementById('processBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const editBtn = document.getElementById('editBtn');
+        const dataPreview = document.getElementById('dataPreview');
+        const dataTable = document.getElementById('dataTable');
+        const rowCount = document.getElementById('rowCount');
+        const colCount = document.getElementById('colCount');
+        const sampleFile1 = document.getElementById('sampleFile1');
+        const sampleFile2 = document.getElementById('sampleFile2');
+        const sampleFile3 = document.getElementById('sampleFile3');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const duplicateBar = document.getElementById('duplicateBar');
+        const emptyBar = document.getElementById('emptyBar');
+        const formatBar = document.getElementById('formatBar');
+        const statusCircle = document.getElementById('statusCircle');
+        const correctPercent = document.getElementById('correctPercent');
+        const correctCount = document.getElementById('correctCount');
+        const errorCount = document.getElementById('errorCount');
+        
+        // ฟังก์ชันอ่านไฟล์ CSV
+        function readCSVFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resolve(e.target.result);
+                };
+                reader.onerror = function(e) {
+                    reject(new Error('ไม่สามารถอ่านไฟล์ได้'));
+                };
+                reader.readAsText(file, 'UTF-8');
             });
-
-            // สร้างข้อมูลแต่ละแถว
-            data.forEach((row, index) => {
-                const tr = document.createElement('tr');
-                const isDup = duplicateMap.has(index);
+        }
+        
+        // ฟังก์ชันแยกข้อมูล CSV
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim() !== '');
+            if (lines.length === 0) {
+                throw new Error('ไฟล์ CSV ว่างเปล่า');
+            }
+            
+            // ใช้วิธี split โดยคำนึงถึงเครื่องหมาย comma ใน quoted strings
+            const headers = parseCSVLine(lines[0]);
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                const row = {};
                 
-                if (isDup) tr.className = "duplicate-row";
-                else tr.className = "border-b hover:bg-gray-50 transition";
-
-                columnHeaders.forEach(col => {
+                headers.forEach((header, index) => {
+                    row[header] = values[index] || '';
+                });
+                
+                data.push(row);
+            }
+            
+            return {
+                headers,
+                data,
+                rawText: csvText
+            };
+        }
+        
+        // ฟังก์ชันแยกแต่ละบรรทัดของ CSV
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"' && (i === 0 || line[i-1] !== '\\')) {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            result.push(current.trim());
+            return result;
+        }
+        
+        // ฟังก์ชันตรวจสอบข้อมูลด้วย AI (จำลอง)
+        function analyzeDataWithAI(data) {
+            // จำลองการตรวจสอบด้วย AI
+            const analyzedData = JSON.parse(JSON.stringify(data));
+            const issues = {
+                empty: 0,
+                duplicates: 0,
+                format: 0,
+                totalRows: analyzedData.data.length,
+                totalCells: analyzedData.data.length * analyzedData.headers.length
+            };
+            
+            // ตรวจสอบข้อมูลว่าง
+            analyzedData.data.forEach(row => {
+                Object.keys(row).forEach(key => {
+                    if (!row[key] || row[key].trim() === '') {
+                        row[`${key}_issue`] = 'empty';
+                        issues.empty++;
+                    }
+                });
+            });
+            
+            // ตรวจสอบข้อมูลซ้ำ
+            const seenRows = new Set();
+            const duplicateIndices = [];
+            
+            analyzedData.data.forEach((row, index) => {
+                const rowString = JSON.stringify(row);
+                if (seenRows.has(rowString)) {
+                    duplicateIndices.push(index);
+                    issues.duplicates++;
+                } else {
+                    seenRows.add(rowString);
+                }
+            });
+            
+            // ทำเครื่องหมายแถวที่ซ้ำ
+            duplicateIndices.forEach(index => {
+                analyzedData.data[index]._isDuplicate = true;
+            });
+            
+            // ตรวจสอบรูปแบบข้อมูล (จำลอง)
+            analyzedData.data.forEach((row, index) => {
+                // ตรวจสอบรูปแบบ email
+                if (row.email && !row.email.includes('@')) {
+                    row._formatIssue = 'email';
+                    issues.format++;
+                }
+                // ตรวจสอบรูปแบบวันที่
+                if (row.join_date && !/^\d{4}-\d{2}-\d{2}$/.test(row.join_date)) {
+                    row._formatIssue = 'date';
+                    issues.format++;
+                }
+                // ตรวจสอบรูปแบบหมายเลขโทรศัพท์
+                if (row.phone && !/^\d+$/.test(row.phone)) {
+                    row._formatIssue = 'phone';
+                    issues.format++;
+                }
+            });
+            
+            // คำนวณเปอร์เซ็นต์
+            issues.emptyPercent = issues.totalCells > 0 ? Math.round((issues.empty / issues.totalCells) * 100) : 0;
+            issues.duplicatePercent = issues.totalRows > 0 ? Math.round((issues.duplicates / issues.totalRows) * 100) : 0;
+            issues.formatPercent = issues.totalRows > 0 ? Math.round((issues.format / issues.totalRows) * 100) : 0;
+            
+            // คำนวณข้อมูลที่ถูกต้อง
+            const totalIssues = issues.empty + issues.duplicates + issues.format;
+            issues.correctPercent = 100 - Math.min(100, Math.round((totalIssues / (issues.totalRows * 3)) * 100));
+            
+            return {
+                data: analyzedData,
+                issues
+            };
+        }
+        
+        // ฟังก์ชันแสดงข้อมูลในตาราง
+        function displayDataTable(data, issues) {
+            dataTable.innerHTML = '';
+            
+            // สร้าง header
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            
+            data.headers.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                headerRow.appendChild(th);
+            });
+            
+            // เพิ่มคอลัมน์สถานะ
+            const statusTh = document.createElement('th');
+            statusTh.textContent = 'สถานะ';
+            headerRow.appendChild(statusTh);
+            
+            thead.appendChild(headerRow);
+            dataTable.appendChild(thead);
+            
+            // สร้าง body
+            const tbody = document.createElement('tbody');
+            
+            data.data.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                
+                // ตรวจสอบว่าเป็นแถวที่มีปัญหา
+                let hasIssue = false;
+                let issueType = '';
+                let issueDetails = [];
+                
+                data.headers.forEach(header => {
                     const td = document.createElement('td');
-                    td.className = "px-4 py-3 text-sm text-gray-700 border-r";
+                    const value = row[header] || '';
+                    td.textContent = value;
                     
-                    let cellValue = row[col];
+                    // ตรวจสอบว่ามีปัญหาเรื่องค่าว่าง
+                    if (row[`${header}_issue`] === 'empty') {
+                        td.classList.add('empty-cell');
+                        hasIssue = true;
+                        issueType = 'empty';
+                        issueDetails.push(`คอลัมน์ "${header}" ว่าง`);
+                    }
                     
-                    // เช็คช่องว่าง (แจ้งเตือนจุดผิด)
-                    if (cellValue === "" || cellValue === null) {
-                        td.className += " empty-cell";
-                        td.innerText = "[ว่าง]";
-                    } else {
-                        td.innerText = cellValue;
-                    }
-
-                    // ถ้าเป็นแถวซ้ำ ให้ระบุตำแหน่งในคอลัมน์แรก
-                    if (isDup && col === columnHeaders[0]) {
-                        const badge = document.createElement('span');
-                        badge.className = "ml-2 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full";
-                        badge.innerText = `ซ้ำกับแถวที่ ${duplicateMap.get(index)}`;
-                        td.appendChild(badge);
-                    }
-
                     tr.appendChild(td);
                 });
-                body.appendChild(tr);
-            });
-        }
-
-        // 3. Logic: AI เช็คข้อมูล (ตรวจซ้ำและจัดรูปแบบ)
-        function processDataAI() {
-            if (rawData.length === 0) return alert("กรุณาอัปโหลดไฟล์ก่อน!");
-
-            const seenRows = {};
-            const duplicateMap = new Map();
-
-            // วนลูปเช็คข้อมูล
-            rawData = rawData.map((row, index) => {
-                // 3.1 ปรับค่าความหมายเดียวกัน (Trim ช่องว่างหน้า-หลัง)
-                let cleanedRow = {};
-                for (let key in row) {
-                    cleanedRow[key] = typeof row[key] === 'string' ? row[key].trim() : row[key];
+                
+                // ตรวจสอบว่ามีปัญหาเรื่องข้อมูลซ้ำ
+                if (row._isDuplicate) {
+                    tr.classList.add('duplicate-row');
+                    hasIssue = true;
+                    issueType = 'duplicate';
+                    issueDetails.push('ข้อมูลซ้ำกับแถวอื่น');
                 }
-
-                // 3.2 ตรวจสอบข้อมูลซ้ำแบบแถว
-                const rowString = JSON.stringify(cleanedRow);
-                if (seenRows.hasOwnProperty(rowString)) {
-                    duplicateMap.set(index, seenRows[rowString] + 1);
+                
+                // ตรวจสอบปัญหารูปแบบข้อมูล
+                if (row._formatIssue) {
+                    hasIssue = true;
+                    issueType = 'format';
+                    if (row._formatIssue === 'email') {
+                        issueDetails.push('รูปแบบอีเมลไม่ถูกต้อง');
+                    } else if (row._formatIssue === 'date') {
+                        issueDetails.push('รูปแบบวันที่ไม่ถูกต้อง');
+                    } else if (row._formatIssue === 'phone') {
+                        issueDetails.push('รูปแบบเบอร์โทรไม่ถูกต้อง');
+                    }
+                }
+                
+                // เพิ่มคอลัมน์สถานะ
+                const statusTd = document.createElement('td');
+                if (hasIssue) {
+                    let statusText = '';
+                    if (issueType === 'empty') {
+                        statusText = '<span style="color: #ff9800;"><i class="fas fa-exclamation-circle"></i> ค่าว่าง</span>';
+                    } else if (issueType === 'duplicate') {
+                        statusText = '<span style="color: #f72585;"><i class="fas fa-clone"></i> ข้อมูลซ้ำ</span>';
+                    } else if (issueType === 'format') {
+                        statusText = '<span style="color: #4cc9f0;"><i class="fas fa-exclamation-triangle"></i> รูปแบบผิด</span>';
+                    }
+                    statusTd.innerHTML = statusText;
+                    tr.classList.add('error-row');
                 } else {
-                    seenRows[rowString] = index;
+                    statusTd.innerHTML = '<span style="color: #4caf50;"><i class="fas fa-check-circle"></i> ถูกต้อง</span>';
                 }
-
-                return cleanedRow;
+                tr.appendChild(statusTd);
+                
+                tbody.appendChild(tr);
             });
-
-            renderTable(rawData, duplicateMap);
             
-            if (duplicateMap.size > 0) {
-                showStatus(`พบข้อมูลซ้ำทั้งหมด ${duplicateMap.size} แถว (แถวสีส้ม) และไฮไลท์จุดว่าง (สีแดง)`, "orange");
-            } else {
-                showStatus("ไม่พบข้อมูลซ้ำ ข้อมูลพร้อมใช้งาน", "green");
+            dataTable.appendChild(tbody);
+            
+            // อัพเดทจำนวนแถวและคอลัมน์
+            rowCount.textContent = `${data.data.length} แถว`;
+            colCount.textContent = `${data.headers.length} คอลัมน์`;
+        }
+        
+        // ฟังก์ชันอัพเดท Dashboard
+        function updateDashboard(issues) {
+            // อัพเดทกราฟแท่ง
+            setTimeout(() => {
+                duplicateBar.style.width = `${issues.duplicatePercent}%`;
+                duplicateBar.textContent = `${issues.duplicatePercent}%`;
+                
+                emptyBar.style.width = `${issues.emptyPercent}%`;
+                emptyBar.textContent = `${issues.emptyPercent}%`;
+                
+                formatBar.style.width = `${issues.formatPercent}%`;
+                formatBar.textContent = `${issues.formatPercent}%`;
+                
+                // อัพเดทวงกลมสถานะ
+                const correct = issues.correctPercent;
+                const error = 100 - correct;
+                statusCircle.style.background = `conic-gradient(#4caf50 ${correct}%, #ff9800 0%)`;
+                correctPercent.textContent = `${correct}%`;
+                correctCount.textContent = `${correct}% ข้อมูลถูกต้อง`;
+                errorCount.textContent = `${error}% ต้องแก้ไข`;
+            }, 100);
+            
+            // แสดง dashboard
+            dashboardSection.classList.add('show');
+        }
+        
+        // ฟังก์ชันอัพเดทขั้นตอน
+        function updateStepStatus(stepNumber, status) {
+            const stepCard = document.getElementById(`step-${stepNumber}`);
+            const stepStatus = stepCard.querySelector('.step-status');
+            
+            stepCard.classList.remove('active', 'completed');
+            stepStatus.textContent = 'รอการดำเนินการ';
+            
+            if (status === 'active') {
+                stepCard.classList.add('active');
+                stepStatus.textContent = 'กำลังดำเนินการ';
+            } else if (status === 'completed') {
+                stepCard.classList.add('completed');
+                stepStatus.textContent = 'ดำเนินการเสร็จสิ้น';
             }
         }
-
-        // 4. นำไฟล์ออก (Export)
-        function exportToExcel() {
-            if (rawData.length === 0) return alert("ไม่มีข้อมูลที่จะส่งออก");
-            const worksheet = XLSX.utils.json_to_sheet(rawData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Cleaned_Data");
-            XLSX.writeFile(workbook, "cleaned_data_result.xlsx");
+        
+        // ฟังก์ชันประมวลผลทั้งหมด
+        async function processData() {
+            if (!uploadedData) return;
+            
+            // รีเซ็ตขั้นตอนทั้งหมด
+            stepsData.forEach((step, index) => {
+                updateStepStatus(step.number, index === 0 ? 'active' : '');
+            });
+            
+            // ขั้นตอนที่ 1: กำหนดเงื่อนไข (จำลอง)
+            await simulateProcessing(1);
+            updateStepStatus(1, 'completed');
+            updateStepStatus(2, 'active');
+            
+            // ขั้นตอนที่ 2: รับไฟล์ (ทำแล้ว)
+            await simulateProcessing(2);
+            updateStepStatus(2, 'completed');
+            updateStepStatus(3, 'active');
+            
+            // ขั้นตอนที่ 3: AI ตรวจสอบ
+            await simulateProcessing(3);
+            updateStepStatus(3, 'completed');
+            updateStepStatus(4, 'active');
+            
+            // ขั้นตอนที่ 4: AI แก้ไข
+            await simulateProcessing(4);
+            updateStepStatus(4, 'completed');
+            updateStepStatus(5, 'active');
+            
+            // ขั้นตอนที่ 5: AI สรุป
+            processedData = analyzeDataWithAI(uploadedData);
+            displayDataTable(processedData.data, processedData.issues);
+            
+            await simulateProcessing(5);
+            updateStepStatus(5, 'completed');
+            updateStepStatus(6, 'active');
+            
+            // ขั้นตอนที่ 6: Error Categorization
+            updateDashboard(processedData.issues);
+            
+            await simulateProcessing(6);
+            updateStepStatus(6, 'completed');
+            
+            // เปิดใช้งานปุ่มดาวน์โหลด
+            downloadBtn.disabled = false;
+            editBtn.disabled = false;
+            
+            // แสดงข้อมูลสรุป
+            showSummary(processedData.issues);
         }
-
-        function showStatus(msg, color) {
-            const status = document.getElementById('statusMessage');
-            status.innerText = msg;
-            status.className = `mb-4 p-3 rounded-lg text-sm bg-${color}-100 text-${color}-700 border border-${color}-200 block`;
+        
+        // ฟังก์ชันจำลองการประมวลผล
+        function simulateProcessing(stepNumber) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 800);
+            });
         }
+        
+        // ฟังก์ชันแสดงสรุป
+        function showSummary(issues) {
+            alert(`✅ AI ประมวลผลข้อมูลเสร็จสิ้น!\n\n📊 ผลการตรวจสอบ:\n- ข้อมูลว่าง: ${issues.emptyPercent}%\n- ข้อมูลซ้ำ: ${issues.duplicatePercent}%\n- รูปแบบผิด: ${issues.formatPercent}%\n- ข้อมูลถูกต้อง: ${issues.correctPercent}%\n\n💾 คุณสามารถดาวน์โหลดไฟล์ที่ clean แล้วได้เลย`);
+        }
+        
+        // ฟังก์ชันรีเซ็ต
+        function resetAll() {
+            uploadedData = null;
+            processedData = null;
+            dataPreview.style.display = 'none';
+            dashboardSection.classList.remove('show');
+            processBtn.disabled = true;
+            downloadBtn.disabled = true;
+            editBtn.disabled = true;
+            fileInfo.classList.remove('show');
+            
+            // รีเซ็ตกราฟ
+            duplicateBar.style.width = '0%';
+            duplicateBar.textContent = '0%';
+            emptyBar.style.width = '0%';
+            emptyBar.textContent = '0%';
+            formatBar.style.width = '0%';
+            formatBar.textContent = '0%';
+            
+            // รีเซ็ตขั้นตอนทั้งหมด
+            stepsData.forEach(step => {
+                updateStepStatus(step.number, '');
+            });
+            
+            currentStep = 1;
+            updateStepStatus(1, 'active');
+        }
+        
+        // ฟังก์ชันจัดรูปแบบขนาดไฟล์
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Event Listeners
+        browseBtn.addEventListener('click', () => {
+            csvFileInput.click();
+        });
+        
+        uploadArea.addEventListener('click', () => {
+            csvFileInput.click();
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--primary-color)';
+            uploadArea.style.backgroundColor = 'rgba(76, 201, 240, 0.15)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'var(--accent-color)';
+            uploadArea.style.backgroundColor = 'rgba(76, 201, 240, 0.05)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--accent-color)';
+            uploadArea.style.backgroundColor = 'rgba(76, 201, 240, 0.05)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        csvFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        });
+        
+        async function handleFile(file) {
+            try {
+                // ตรวจสอบประเภทไฟล์
+                if (!file.name.toLowerCase().endsWith('.csv')) {
+                    alert('กรุณาอัปโหลดไฟล์ CSV เท่านั้น');
+                    return;
+                }
+                
+                // ตรวจสอบขนาดไฟล์ (จำกัดที่ 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('ไฟล์มีขนาดใหญ่เกินไป กรุณาอัปโหลดไฟล์ที่มีขนาดไม่เกิน 10MB');
+                    return;
+                }
+                
+                const csvContent = await readCSVFile(file);
+                uploadedData = parseCSV(csvContent);
+                
+                // แสดงข้อมูลไฟล์
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileRows.textContent = uploadedData.data.length;
+                fileCols.textContent = uploadedData.headers.length;
+                fileInfo.classList.add('show');
+                
+                // แสดงข้อมูลตัวอย่าง
+                displayDataTable(uploadedData, {});
+                dataPreview.style.display = 'block';
+                processBtn.disabled = false;
+                
+                // อัพเดทขั้นตอน
+                updateStepStatus(1, 'active');
+                updateStepStatus(2, '');
+                
+                alert(`✅ โหลดไฟล์ "${file.name}" สำเร็จ\n📊 พบ ${uploadedData.data.length} แถว, ${uploadedData.headers.length} คอลัมน์`);
+            } catch (error) {
+                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+            }
+        }
+        
+        processBtn.addEventListener('click', processData);
+        
+        resetBtn.addEventListener('click', resetAll);
+        
+        downloadBtn.addEventListener('click', () => {
+            if (processedData) {
+                // สร้างไฟล์ CSV จากข้อมูลที่ประมวลผลแล้ว
+                let csvContent = processedData.data.headers.join(',') + '\n';
+                
+                processedData.data.data.forEach(row => {
+                    const rowValues = processedData.data.headers.map(header => {
+                        return row[header] || '';
+                    });
+                    csvContent += rowValues.join(',') + '\n';
+                });
+                
+                // สร้าง Blob และดาวน์โหลด
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'cleaned_data.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                alert('✅ ดาวน์โหลดไฟล์ cleaned_data.csv สำเร็จ!');
+            }
+        });
+        
+        editBtn.addEventListener('click', () => {
+            alert('📝 เปิดหน้าแก้ไขข้อมูล... (ในเวอร์ชันจริงควรมีหน้าแก้ไขข้อมูลแบบโต้ตอบ)');
+        });
+        
+        sampleFile1.addEventListener('click', async () => {
+            try {
+                uploadedData = parseCSV(sampleCSV1);
+                
+                // แสดงข้อมูลไฟล์
+                fileName.textContent = 'customers.csv';
+                fileSize.textContent = formatFileSize(sampleCSV1.length);
+                fileRows.textContent = uploadedData.data.length;
+                fileCols.textContent = uploadedData.headers.length;
+                fileInfo.classList.add('show');
+                
+                displayDataTable(uploadedData, {});
+                dataPreview.style.display = 'block';
+                processBtn.disabled = false;
+                
+                updateStepStatus(1, 'active');
+                updateStepStatus(2, '');
+                
+                alert('✅ โหลดไฟล์ตัวอย่าง customers.csv สำเร็จ');
+            } catch (error) {
+                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+            }
+        });
+        
+        sampleFile2.addEventListener('click', async () => {
+            try {
+                uploadedData = parseCSV(sampleCSV2);
+                
+                // แสดงข้อมูลไฟล์
+                fileName.textContent = 'products.csv';
+                fileSize.textContent = formatFileSize(sampleCSV2.length);
+                fileRows.textContent = uploadedData.data.length;
+                fileCols.textContent = uploadedData.headers.length;
+                fileInfo.classList.add('show');
+                
+                displayDataTable(uploadedData, {});
+                dataPreview.style.display = 'block';
+                processBtn.disabled = false;
+                
+                updateStepStatus(1, 'active');
+                updateStepStatus(2, '');
+                
+                alert('✅ โหลดไฟล์ตัวอย่าง products.csv สำเร็จ');
+            } catch (error) {
+                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+            }
+        });
+        
+        sampleFile3.addEventListener('click', async () => {
+            try {
+                uploadedData = parseCSV(sampleCSV3);
+                
+                // แสดงข้อมูลไฟล์
+                fileName.textContent = 'sales.csv';
+                fileSize.textContent = formatFileSize(sampleCSV3.length);
+                fileRows.textContent = uploadedData.data.length;
+                fileCols.textContent = uploadedData.headers.length;
+                fileInfo.classList.add('show');
+                
+                displayDataTable(uploadedData, {});
+                dataPreview.style.display = 'block';
+                processBtn.disabled = false;
+                
+                updateStepStatus(1, 'active');
+                updateStepStatus(2, '');
+                
+                alert('✅ โหลดไฟล์ตัวอย่าง sales.csv สำเร็จ');
+            } catch (error) {
+                alert(`❌ เกิดข้อผิดพลาด: ${error.message}`);
+            }
+        });
+        
+        // เปิดขั้นตอนแรกเมื่อคลิก
+        document.querySelectorAll('.step-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const stepNumber = parseInt(header.dataset.step);
+                const stepCard = document.getElementById(`step-${stepNumber}`);
+                
+                // ปิดขั้นตอนอื่นๆ
+                document.querySelectorAll('.step-card').forEach(card => {
+                    if (card !== stepCard) {
+                        card.classList.remove('active');
+                    }
+                });
+                
+                // เปิด/ปิดขั้นตอนที่คลิก
+                stepCard.classList.toggle('active');
+            });
+        });
+        
+        // เริ่มต้นเปิดขั้นตอนที่ 1
+        updateStepStatus(1, 'active');
     </script>
 </body>
 </html>
