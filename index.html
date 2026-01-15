@@ -1,0 +1,64 @@
+function processData() {
+    if (jsonData.length === 0) return alert("กรุณาอัปโหลดไฟล์ก่อน");
+
+    const seenRows = {}; // ใช้เก็บ String ของแถวและ Index ที่พบครั้งแรก
+    const duplicateMap = new Map(); // เก็บ index ของแถวที่ซ้ำ และระบุว่าซ้ำกับ index ไหน
+
+    // 1. Logic ตรวจสอบแถวซ้ำ (Check Duplicate Rows)
+    jsonData.forEach((row, currentIndex) => {
+        const rowString = JSON.stringify(row);
+        
+        if (seenRows.hasOwnProperty(rowString)) {
+            // ถ้าเคยเจอแล้ว ให้บันทึกว่าแถวปัจจุบัน (currentIndex) ซ้ำกับแถวแรกที่เจอ (seenRows[rowString])
+            duplicateMap.set(currentIndex, seenRows[rowString] + 1); 
+        } else {
+            // ถ้ายังไม่เคยเจอ ให้บันทึก index ไว้เป็นต้นแบบ
+            seenRows[rowString] = currentIndex;
+        }
+    });
+
+    // 2. แสดงผลบนตารางพร้อมแจ้งเตือนตำแหน่ง
+    renderTableWithAlert(jsonData, duplicateMap);
+
+    if (duplicateMap.size > 0) {
+        alert(`พบข้อมูลซ้ำกันทั้งหมด ${duplicateMap.size} จุด กรุณาตรวจสอบแถวที่เป็นสีส้ม`);
+    } else {
+        alert("ไม่พบข้อมูลซ้ำ (Perfect Data!)");
+    }
+}
+
+function renderTableWithAlert(data, duplicateMap) {
+    const head = document.getElementById('tableHead');
+    const body = document.getElementById('tableBody');
+    const cols = Object.keys(data[0]);
+    
+    body.innerHTML = '';
+
+    data.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        const isDuplicate = duplicateMap.has(index);
+        
+        // ถ้าเป็นแถวที่ซ้ำ ให้ไฮไลท์สีส้ม และเพิ่ม Tooltip บอกว่าซ้ำกับแถวไหน
+        if (isDuplicate) {
+            tr.className = "bg-orange-50 border-l-4 border-orange-500 hover:bg-orange-100";
+            tr.title = `ข้อมูลซ้ำกับแถวที่ ${duplicateMap.get(index)}`;
+        } else {
+            tr.className = "hover:bg-gray-50 border-b";
+        }
+
+        cols.forEach(col => {
+            const td = document.createElement('td');
+            td.className = "border p-2 text-sm relative";
+            
+            // เพิ่มข้อความกำกับเล็กๆ ในคอลัมน์แรกของแถวที่ซ้ำ
+            if (isDuplicate && col === cols[0]) {
+                td.innerHTML = `${row[col]} <span class="text-xs text-orange-600 font-bold block">[ซ้ำกับแถวที่ ${duplicateMap.get(index)}]</span>`;
+            } else {
+                td.innerText = row[col] || '-';
+            }
+            
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+    });
+}
